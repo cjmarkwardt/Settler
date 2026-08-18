@@ -1,0 +1,90 @@
+[gd_scene load_steps=15 format=3 uid="uid://fg5h8j2k4l6m8"]
+
+[ext_resource type="Script" path="res://Source/Gameplay/GameController.cs" id="1_script"]
+[ext_resource type="Script" path="res://Source/Gameplay/FirstPersonController.cs" id="2_player"]
+[ext_resource type="PackedScene" path="res://Scenes/PauseMenu.tscn" id="3_pause"]
+[ext_resource type="Script" path="res://Source/Gameplay/Terrain.cs" id="4_terrain"]
+[ext_resource type="Script" path="res://Source/Gameplay/WorldProps.cs" id="5_worldprops"]
+[ext_resource type="Script" path="res://Source/Gameplay/PlacementController.cs" id="6_placement"]
+[ext_resource type="PackedScene" path="res://Scenes/PlayerMenu.tscn" id="7_playermenu"]
+[ext_resource type="PackedScene" path="res://Scenes/MissionPopup.tscn" id="10_missionpopup"]
+[ext_resource type="PackedScene" path="res://Scenes/Compass.tscn" id="11_compass"]
+[ext_resource type="PackedScene" path="res://Scenes/InteractionPrompt.tscn" id="12_interactionprompt"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("ProceduralSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_sky_contribution = 1.0
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.4
+height = 1.8
+
+[node name="Game" type="Node3D"]
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8137977, -0.4545195, 0.3599775, 0, 0.6208752, 0.7839052, -0.5811541, -0.6378186, 0.5051631, 0, 6, 0)
+shadow_enabled = true
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4_terrain")
+
+[node name="WorldProps" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5_worldprops")
+
+[node name="PlacementController" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6_placement")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+current = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="PauseMenu" parent="UI" instance=ExtResource("3_pause")]
+unique_name_in_owner = true
+visible = false
+process_mode = 3
+
+[node name="PlayerMenu" parent="UI" instance=ExtResource("7_playermenu")]
+unique_name_in_owner = true
+visible = false
+process_mode = 3
+
+[node name="MissionPopup" parent="UI" instance=ExtResource("10_missionpopup")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Compass" parent="UI" instance=ExtResource("11_compass")]
+unique_name_in_owner = true
+
+[node name="InteractionPrompt" parent="UI" instance=ExtResource("12_interactionprompt")]
+unique_name_in_owner = true
+
+[node name="AutosaveTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 60.0
+autostart = true
